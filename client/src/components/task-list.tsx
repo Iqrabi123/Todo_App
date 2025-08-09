@@ -98,10 +98,10 @@ export default function TaskList({
               <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <List className="w-8 h-8 text-gray-400" />
               </div>
-              <h3 className="text-lg font-medium mb-2">No tasks found</h3>
+              <h3 className="text-lg font-medium mb-2 text-gray-700">No items found</h3>
               <p className="text-sm">
                 {statusFilter === "all" && priorityFilter === "all"
-                  ? "Start by adding your first task!"
+                  ? "Start by adding your first task to get organized!"
                   : "Try adjusting your filters to see more tasks."}
               </p>
             </div>
