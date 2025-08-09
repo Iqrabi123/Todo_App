@@ -3,8 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Task } from "@shared/schema";
 import TaskForm from "@/components/task-form";
 import TaskList from "@/components/task-list";
-import { CheckSquare, Bell, BellOff, ListTodo, CheckCircle2 } from "lucide-react";
+import { CheckSquare, Bell, BellOff, ListTodo, CheckCircle2, Sun, Moon } from "lucide-react";
 import { useNotifications } from "@/hooks/use-notifications";
+import { useTheme } from "@/contexts/theme-context";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -13,6 +14,7 @@ export default function Home() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [priorityFilter, setPriorityFilter] = useState<string>("all");
   const { notificationsEnabled, toggleNotifications, requestPermission } = useNotifications();
+  const { theme, toggleTheme } = useTheme();
 
   const { data: tasks = [], isLoading } = useQuery<Task[]>({
     queryKey: ["/api/tasks"],
@@ -61,16 +63,16 @@ export default function Home() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-app-background to-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-app-background to-gray-50 dark:from-app-background dark:to-gray-900 flex items-center justify-center">
         <div className="text-text-color">Loading...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-app-background to-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-app-background to-gray-50 dark:from-app-background dark:to-gray-900">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
+      <header className="bg-white dark:bg-card shadow-sm border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
             <div className="flex items-center space-x-3">
@@ -82,7 +84,20 @@ export default function Home() {
                 <p className="text-sm text-gray-500">Smart TODO Manager</p>
               </div>
             </div>
-            <div className="flex items-center space-x-6">
+            <div className="flex items-center space-x-4">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={toggleTheme}
+                className="flex items-center space-x-2 px-3 py-2 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800"
+              >
+                {theme === "dark" ? (
+                  <Sun className="w-4 h-4" />
+                ) : (
+                  <Moon className="w-4 h-4" />
+                )}
+                <span className="text-sm font-medium">{theme === "dark" ? "Light" : "Dark"}</span>
+              </Button>
               <Button
                 variant="outline"
                 size="sm"
