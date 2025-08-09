@@ -17,6 +17,7 @@ interface TaskListProps {
     completed: number;
     remaining: number;
   };
+  showCompletedFilter?: boolean;
 }
 
 export default function TaskList({
@@ -26,6 +27,7 @@ export default function TaskList({
   priorityFilter,
   setPriorityFilter,
   progress,
+  showCompletedFilter = false,
 }: TaskListProps) {
   return (
     <>
@@ -33,20 +35,20 @@ export default function TaskList({
       <Card className="p-4 mb-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-2">
-              <label className="text-sm font-medium text-gray-700">Filter:</label>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-32 border-gray-300 text-sm focus:ring-2 focus:ring-secondary focus:border-transparent">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Tasks</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="completed">Completed</SelectItem>
-                  <SelectItem value="overdue">Overdue</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            {!showCompletedFilter && (
+              <div className="flex items-center space-x-2">
+                <label className="text-sm font-medium text-gray-700">Filter:</label>
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger className="w-32 border-gray-300 text-sm focus:ring-2 focus:ring-secondary focus:border-transparent">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Tasks</SelectItem>
+                    <SelectItem value="overdue">Overdue</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <div className="flex items-center space-x-2">
               <label className="text-sm font-medium text-gray-700">Priority:</label>
               <Select value={priorityFilter} onValueChange={setPriorityFilter}>
@@ -77,17 +79,28 @@ export default function TaskList({
       {/* Progress Bar */}
       <Card className="p-6 mb-6">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="font-semibold text-gray-800">Today's Progress</h3>
+          <h3 className="font-semibold text-gray-800">
+            {showCompletedFilter ? "Completed Tasks" : "Today's Progress"}
+          </h3>
           <span className="text-sm text-gray-500">{progress.percentage}%</span>
         </div>
-        <Progress
-          value={progress.percentage}
-          className="w-full h-3 bg-gray-200"
-        />
-        <div className="flex justify-between text-xs text-gray-500 mt-2">
-          <span>{progress.completed} completed</span>
-          <span>{progress.remaining} remaining</span>
-        </div>
+        {!showCompletedFilter && (
+          <>
+            <Progress
+              value={progress.percentage}
+              className="w-full h-3 bg-gray-200"
+            />
+            <div className="flex justify-between text-xs text-gray-500 mt-2">
+              <span>{progress.completed} completed</span>
+              <span>{progress.remaining} remaining</span>
+            </div>
+          </>
+        )}
+        {showCompletedFilter && (
+          <div className="text-sm text-gray-600">
+            <span>{progress.completed} tasks completed</span>
+          </div>
+        )}
       </Card>
 
       {/* Task List */}
@@ -100,7 +113,9 @@ export default function TaskList({
               </div>
               <h3 className="text-lg font-medium mb-2 text-gray-700">No items found</h3>
               <p className="text-sm">
-                {statusFilter === "all" && priorityFilter === "all"
+                {showCompletedFilter
+                  ? "No completed tasks yet. Mark some tasks as done to see them here!"
+                  : statusFilter === "all" && priorityFilter === "all"
                   ? "Start by adding your first task to get organized!"
                   : "Try adjusting your filters to see more tasks."}
               </p>

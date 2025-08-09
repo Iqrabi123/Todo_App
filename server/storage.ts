@@ -71,6 +71,7 @@ export class MemStorage implements IStorage {
       ...insertTask,
       id,
       description: insertTask.description || "",
+      dueDate: insertTask.dueDate || null,
       completed: false,
       createdAt: new Date(),
     };

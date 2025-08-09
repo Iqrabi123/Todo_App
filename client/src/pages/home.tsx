@@ -3,11 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { Task } from "@shared/schema";
 import TaskForm from "@/components/task-form";
 import TaskList from "@/components/task-list";
-import { CheckSquare, Bell, BellOff } from "lucide-react";
+import { CheckSquare, Bell, BellOff, ListTodo, CheckCircle2 } from "lucide-react";
 import { useNotifications } from "@/hooks/use-notifications";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function Home() {
+  const [activeTab, setActiveTab] = useState<string>("active");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [priorityFilter, setPriorityFilter] = useState<string>("all");
   const { notificationsEnabled, toggleNotifications, requestPermission } = useNotifications();
@@ -23,16 +25,25 @@ export default function Home() {
     }
   }, [requestPermission]);
 
-  const filteredTasks = tasks.filter((task) => {
-    if (statusFilter === "pending" && task.completed) return false;
-    if (statusFilter === "completed" && !task.completed) return false;
+  // Separate active and completed tasks
+  const activeTasks = tasks.filter(task => !task.completed);
+  const completedTasks = tasks.filter(task => task.completed);
+
+  // Filter active tasks based on current filters
+  const filteredActiveTasks = activeTasks.filter((task) => {
     if (statusFilter === "overdue") {
-      if (!task.dueDate || task.completed) return false;
+      if (!task.dueDate) return false;
       return new Date(task.dueDate) < new Date();
     }
     
     if (priorityFilter !== "all" && task.priority !== priorityFilter) return false;
     
+    return true;
+  });
+
+  // Filter completed tasks (only priority filter applies)
+  const filteredCompletedTasks = completedTasks.filter((task) => {
+    if (priorityFilter !== "all" && task.priority !== priorityFilter) return false;
     return true;
   });
 
@@ -114,16 +125,54 @@ export default function Home() {
             <TaskForm />
           </div>
 
-          {/* Task List */}
+          {/* Task Tabs */}
           <div className="lg:col-span-2">
-            <TaskList
-              tasks={filteredTasks}
-              statusFilter={statusFilter}
-              setStatusFilter={setStatusFilter}
-              priorityFilter={priorityFilter}
-              setPriorityFilter={setPriorityFilter}
-              progress={progress}
-            />
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <TabsList className="grid w-full grid-cols-2 mb-6">
+                <TabsTrigger value="active" className="flex items-center space-x-2">
+                  <ListTodo className="w-4 h-4" />
+                  <span>Active Tasks</span>
+                  <span className="ml-1 px-2 py-0.5 bg-secondary/20 text-secondary rounded-full text-xs">
+                    {activeTasks.length}
+                  </span>
+                </TabsTrigger>
+                <TabsTrigger value="completed" className="flex items-center space-x-2">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Completed</span>
+                  <span className="ml-1 px-2 py-0.5 bg-success/20 text-success rounded-full text-xs">
+                    {completedTasks.length}
+                  </span>
+                </TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="active">
+                <TaskList
+                  tasks={filteredActiveTasks}
+                  statusFilter={statusFilter}
+                  setStatusFilter={setStatusFilter}
+                  priorityFilter={priorityFilter}
+                  setPriorityFilter={setPriorityFilter}
+                  progress={progress}
+                  showCompletedFilter={false}
+                />
+              </TabsContent>
+              
+              <TabsContent value="completed">
+                <TaskList
+                  tasks={filteredCompletedTasks}
+                  statusFilter="completed"
+                  setStatusFilter={() => {}}
+                  priorityFilter={priorityFilter}
+                  setPriorityFilter={setPriorityFilter}
+                  progress={{
+                    percentage: 100,
+                    completed: completedTasks.length,
+                    remaining: 0,
+                  }}
+                  showCompletedFilter={true}
+                />
+              </TabsContent>
+            </Tabs>
           </div>
         </div>
       </div>
